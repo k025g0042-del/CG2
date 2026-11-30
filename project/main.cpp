@@ -152,6 +152,13 @@ const char* kBlendModeNames[] = {
 	"Screen", // スクリーン
 };
 
+/// <summary>
+/// パーティクル構造体
+/// </summary>
+struct Particle {
+	Transform transform;
+	Vector3 velocity;
+};
 
 static LONG WINAPI ExportDump(EXCEPTION_POINTERS* exception) {
 	//時刻を取得して、時刻を名前に入れたファイルを作成。Dumpsディレクトリ以下に出力
@@ -1134,11 +1141,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	};
 
 	//Instancing用のTransform
-	Transform transforms[kNumInstance];
+	Particle particles[kNumInstance];
 	for (uint32_t index = 0;index < kNumInstance;++index) {
-		transforms[index].scale = { 1.0f,1.0f,1.0f };
-		transforms[index].rotate = { 0.0f,std::numbers::pi_v<float>,0.0f };
-		transforms[index].translate = { index * 0.1f,index * 0.1f,index * 0.1f };
+		particles[index].transform.scale = { 1.0f,1.0f,1.0f };
+		particles[index].transform.rotate = { 0.0f,std::numbers::pi_v<float>,0.0f };
+		particles[index].transform.translate = { index * 0.1f,index * 0.1f,index * 0.1f };
+		//速度を上向きに
+		particles[index].velocity = { 0.0f,1.0f,0.0f };
 	}
 
 	//カメラを作る
@@ -1224,6 +1233,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	int mode = static_cast<int>(blendMode);
 	BlendMode preBlendMode = blendMode;
 
+	//Δtを定義。60fps
+	const float kDeltaTime = 1.0f / 60.0f;
 
 	//ゲームループ
 	while (true) {
@@ -1285,9 +1296,14 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				useDebugCamera = true;
 			}
 		}
+
+		for (uint32_t index = 0;index < kNumInstance;++index) {
+			particles[index].transform.translate.x += particles[index].velocity.x * kDeltaTime;
+			particles[index].transform.translate.y += particles[index].velocity.y * kDeltaTime;
+			particles[index].transform.translate.z += particles[index].velocity.z * kDeltaTime;
+		}
+
 		Matrix4x4 viewMatrix;
-
-
 		Matrix4x4 worldMatrix = Matrix::MakeAffineMatrix(transform.scale, transform.rotate, transform.translate);
 		Matrix4x4 cameraMatrix = Matrix::MakeAffineMatrix(cameraTransform.scale, cameraTransform.rotate, cameraTransform.translate);
 		if (useDebugCamera) {
@@ -1320,7 +1336,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		//Instancing用の行列作成
 		for (uint32_t index = 0;index < kNumInstance;++index) {
-			Matrix4x4 worldinstanceMatrix = Matrix::MakeAffineMatrix(transforms[index].scale, transforms[index].rotate, transforms[index].translate);
+			Matrix4x4 worldinstanceMatrix = Matrix::MakeAffineMatrix(particles[index].transform.scale, particles[index].transform.rotate, particles[index].transform.translate);
 			Matrix4x4 worldViewProjectioninstanceMatrix = Matrix::Multiply(worldinstanceMatrix, viewProjectionMatrix);
 			instancingData[index].WVP = worldViewProjectioninstanceMatrix;
 			instancingData[index].World = worldinstanceMatrix;

@@ -183,6 +183,8 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Engine\Base\GeneralPurpose\StringUtility.cpp" />
     <ClCompile Include="Engine\Calculation\Vector.cpp" />
     <ClCompile Include="Engine\Base\WinAPI.cpp" />
+    <ClCompile Include="Sprite.cpp" />
+    <ClCompile Include="SpriteShare.cpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="resources\Shaders\Object3d.PS.hlsl">
@@ -230,6 +232,8 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Engine\Base\GeneralPurpose\StringUtility.h" />
     <ClInclude Include="Engine\Calculation\Vector.h" />
     <ClInclude Include="Engine\Base\WinAPI.h" />
+    <ClInclude Include="Sprite.h" />
+    <ClInclude Include="SpriteShare.h" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="externals\imgui\LICENSE.txt" />

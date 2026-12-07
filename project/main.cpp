@@ -51,6 +51,9 @@ extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg
 #include"Engine/Calculation/Vector.h"
 #include <numbers>
 
+#include"SpriteShare.h"
+#include"Sprite.h"
+
 using namespace StringUtility;
 using namespace Logger;
 
@@ -568,7 +571,11 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	directXBasics = new DirectXBasics();
 	directXBasics->Initialize(winApi);
 
-
+	//スプライト共通部の初期化
+	SpriteShare* spriteShare = nullptr;
+	spriteShare = new SpriteShare;
+	spriteShare->Initialize(directXBasics);
+///
 	//RootSignature作成
 	D3D12_ROOT_SIGNATURE_DESC descriptionRootSignature{};
 	descriptionRootSignature.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
@@ -685,7 +692,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	Microsoft::WRL::ComPtr<ID3D12RootSignature> rootSignature = nullptr;
 	hr = directXBasics->GetDevice()->CreateRootSignature(0, signatureBlob->GetBufferPointer(), signatureBlob->GetBufferSize(), IID_PPV_ARGS(&rootSignature));
 	assert(SUCCEEDED(hr));
-
+///
 	//InputLayout
 	D3D12_INPUT_ELEMENT_DESC inputElementDescs[3] = {};
 	inputElementDescs[0].SemanticName = "POSITION";
@@ -1110,6 +1117,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	input = new Input();
 	input->Initialize(winApi);
 
+	//スプライトの初期化
+	Sprite* sprite = new Sprite;
+	sprite->Initialize();
+
 	//XAudio2の変数宣言
 	Microsoft::WRL::ComPtr<IXAudio2> xAudio2;
 	IXAudio2MasteringVoice* masterVoice;
@@ -1179,15 +1190,11 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	//SRVを作成するDescriptorHeapの場所を決める
 	D3D12_CPU_DESCRIPTOR_HANDLE textureSrvHandleCPU[2];
 	textureSrvHandleCPU[0] = directXBasics->GetSRVCPUDescriptorHandle(1);
-		//GetCPUDescriptorHandle(srvDescriptorHeap, desriptorSizeSRV, 1);
 	D3D12_GPU_DESCRIPTOR_HANDLE textureSrvHandleGPU[2];
 	textureSrvHandleGPU[0] = directXBasics->GetSRVGPUDescriptorHandle(1);
-		//GetGPUDescriptorHandle(srvDescriptorHeap, desriptorSizeSRV, 1);
 
 	textureSrvHandleCPU[1] = directXBasics->GetSRVCPUDescriptorHandle(2);
-		//GetCPUDescriptorHandle(srvDescriptorHeap, desriptorSizeSRV, 2);
 	textureSrvHandleGPU[1] = directXBasics->GetSRVGPUDescriptorHandle(2);
-		//GetGPUDescriptorHandle(srvDescriptorHeap, desriptorSizeSRV, 2);
 
 	//SRVの作成
 	directXBasics->GetDevice()->CreateShaderResourceView(textureResource[0].Get(), &srvDesc[0], textureSrvHandleCPU[0]);
@@ -1333,50 +1340,51 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 #endif // USE_IMGUI
 
 		directXBasics->PreDraw();
-		
-		//RootSignatureを設定。PSOに設定しているけど別途設定が必要
-		directXBasics->GetCommandList()->SetGraphicsRootSignature(rootSignature.Get());
+		//
+		////RootSignatureを設定。PSOに設定しているけど別途設定が必要
+		//directXBasics->GetCommandList()->SetGraphicsRootSignature(rootSignature.Get());
 
-		//PSOを設定
-		directXBasics->GetCommandList()->SetPipelineState(graphicsPipelineState.Get());
+		////PSOを設定
+		//directXBasics->GetCommandList()->SetPipelineState(graphicsPipelineState.Get());
 
-		//VBVを設定
-		directXBasics->GetCommandList()->IASetVertexBuffers(0, 1, &vertexBufferView);
+		////VBVを設定
+		//directXBasics->GetCommandList()->IASetVertexBuffers(0, 1, &vertexBufferView);
 
-		//形状を設定。PSOに設定している物とはまた別。同じものを設定すると考えておけばいい
-		directXBasics->GetCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		////形状を設定。PSOに設定している物とはまた別。同じものを設定すると考えておけばいい
+		//directXBasics->GetCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-		//マテリアルCBufferの場所を設定
-		directXBasics->GetCommandList()->SetGraphicsRootConstantBufferView(0, materialResource->GetGPUVirtualAddress());
+		////マテリアルCBufferの場所を設定
+		//directXBasics->GetCommandList()->SetGraphicsRootConstantBufferView(0, materialResource->GetGPUVirtualAddress());
 
-		//wvp用のCBufferの場所を設定
-		directXBasics->GetCommandList()->SetGraphicsRootConstantBufferView(1, wvpResource->GetGPUVirtualAddress());
+		////wvp用のCBufferの場所を設定
+		//directXBasics->GetCommandList()->SetGraphicsRootConstantBufferView(1, wvpResource->GetGPUVirtualAddress());
 
-		//SRVのDescriptorTableの先頭を設定。2はrootParameter[2]である。
-		if (useMonsterBall) {
-			directXBasics->GetCommandList()->SetGraphicsRootDescriptorTable(2, textureSrvHandleGPU[1]);
-		} else {
-			directXBasics->GetCommandList()->SetGraphicsRootDescriptorTable(2, textureSrvHandleGPU[0]);
-		}
+		////SRVのDescriptorTableの先頭を設定。2はrootParameter[2]である。
+		//if (useMonsterBall) {
+		//	directXBasics->GetCommandList()->SetGraphicsRootDescriptorTable(2, textureSrvHandleGPU[1]);
+		//} else {
+		//	directXBasics->GetCommandList()->SetGraphicsRootDescriptorTable(2, textureSrvHandleGPU[0]);
+		//}
 
-		//平行光源用
-		directXBasics->GetCommandList()->SetGraphicsRootConstantBufferView(3, directionalLightResouce->GetGPUVirtualAddress());
+		////平行光源用
+		//directXBasics->GetCommandList()->SetGraphicsRootConstantBufferView(3, directionalLightResouce->GetGPUVirtualAddress());
 
-		//描画！(DrawCall/ドローコール)。３頂点で１つのインスタンス。インスタンスについては今後
-		//directXBasics->GetCommandList()->DrawInstanced(kSubdivision * kSubdivision * 6, 1, 0, 0);
+		////描画！(DrawCall/ドローコール)。３頂点で１つのインスタンス。インスタンスについては今後
+		////directXBasics->GetCommandList()->DrawInstanced(kSubdivision * kSubdivision * 6, 1, 0, 0);
 
-		directXBasics->GetCommandList()->DrawInstanced(UINT(modelData.vertices.size()), 1, 0, 0);
+		//directXBasics->GetCommandList()->DrawInstanced(UINT(modelData.vertices.size()), 1, 0, 0);
 
-		//PSOを設定
-		directXBasics->GetCommandList()->SetPipelineState(graphicsPipelineParticleState.Get());
+		////PSOを設定
+		//directXBasics->GetCommandList()->SetPipelineState(graphicsPipelineParticleState.Get());
 
-		//instancing用のDataを読むためにStructureBufferのSRVを設定する
-		directXBasics->GetCommandList()->SetGraphicsRootDescriptorTable(4, instancingSrvHandleGPU);
-		//描画！6頂点の板ポリゴンを、kNumInstanceだけInstance描画を行う
-		directXBasics->GetCommandList()->DrawInstanced(UINT(modelData.vertices.size()), kNumInstance, 0, 0);
-
+		////instancing用のDataを読むためにStructureBufferのSRVを設定する
+		//directXBasics->GetCommandList()->SetGraphicsRootDescriptorTable(4, instancingSrvHandleGPU);
+		////描画！6頂点の板ポリゴンを、kNumInstanceだけInstance描画を行う
+		//directXBasics->GetCommandList()->DrawInstanced(UINT(modelData.vertices.size()), kNumInstance, 0, 0);
 
 		//Spriteの描画。変更の必要なものだけ変更する
+		spriteShare->ShareDrawSetting();
+
 		//VBVを設定する
 		directXBasics->GetCommandList()->IASetVertexBuffers(0, 1, &vertexBufferViewSprite);
 		//IBAを設定
@@ -1392,7 +1400,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		directXBasics->GetCommandList()->SetGraphicsRootDescriptorTable(2, textureSrvHandleGPU[0]);
 
 		//描画!(DrawCall/ドローコール)
-		//directXBasics->GetCommandList()->DrawIndexedInstanced(6, 1, 0, 0, 0);
+		directXBasics->GetCommandList()->DrawIndexedInstanced(6, 1, 0, 0, 0);
 
 #ifdef USE_IMGUI
 			//実際のcommandListのImGuiの描画コマンドを積む
@@ -1422,10 +1430,16 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	//入力解放
 	delete input;
-	//WindowAPI解放
-	delete winApi;
+
+	//Sprite開放
+	delete sprite;
+	delete spriteShare;
+
 	//DirectX解放
 	delete directXBasics;
+
+	//WindowAPI解放
+	delete winApi;
 
 	return 0;
 }

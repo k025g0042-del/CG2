@@ -2,8 +2,9 @@
 #include <assert.h>
 #include <cmath>
 
-Matrix4x4 Matrix::Add(const Matrix4x4& m1, const Matrix4x4& m2) {
-	Matrix4x4 result = { 0.0f };
+
+MathStruct::Matrix4x4 Matrix::Add(const MathStruct::Matrix4x4& m1, const MathStruct::Matrix4x4& m2) {
+	MathStruct::Matrix4x4 result = { 0.0f };
 
 	result.m[0][0] = m1.m[0][0] + m2.m[0][0];
 	result.m[0][1] = m1.m[0][1] + m2.m[0][1];
@@ -28,8 +29,8 @@ Matrix4x4 Matrix::Add(const Matrix4x4& m1, const Matrix4x4& m2) {
 	return result;
 }
 
-Matrix4x4 Matrix::Subtract(const Matrix4x4& m1, const Matrix4x4& m2) {
-	Matrix4x4 result = { 0.0f };
+MathStruct::Matrix4x4 Matrix::Subtract(const MathStruct::Matrix4x4& m1, const MathStruct::Matrix4x4& m2) {
+	MathStruct::Matrix4x4 result = { 0.0f };
 
 	result.m[0][0] = m1.m[0][0] - m2.m[0][0];
 	result.m[0][1] = m1.m[0][1] - m2.m[0][1];
@@ -54,8 +55,8 @@ Matrix4x4 Matrix::Subtract(const Matrix4x4& m1, const Matrix4x4& m2) {
 	return result;
 }
 
-Matrix4x4 Matrix::Multiply(const Matrix4x4& m1, const Matrix4x4& m2) {
-	Matrix4x4 result = { 0.0f };
+MathStruct::Matrix4x4 Matrix::Multiply(const MathStruct::Matrix4x4& m1, const MathStruct::Matrix4x4& m2) {
+	MathStruct::Matrix4x4 result = { 0.0f };
 
 	result.m[0][0] = m1.m[0][0] * m2.m[0][0] + m1.m[0][1] * m2.m[1][0] + m1.m[0][2] * m2.m[2][0] + m1.m[0][3] * m2.m[3][0];
 	result.m[0][1] = m1.m[0][0] * m2.m[0][1] + m1.m[0][1] * m2.m[1][1] + m1.m[0][2] * m2.m[2][1] + m1.m[0][3] * m2.m[3][1];
@@ -80,8 +81,8 @@ Matrix4x4 Matrix::Multiply(const Matrix4x4& m1, const Matrix4x4& m2) {
 	return result;
 }
 
-Matrix4x4 Matrix::Inverse(const Matrix4x4& m) {
-	Matrix4x4 result = { 0.0f };
+MathStruct::Matrix4x4 Matrix::Inverse(const MathStruct::Matrix4x4& m) {
+	MathStruct::Matrix4x4 result = { 0.0f };
 
 	float ma = m.m[0][0] * m.m[1][1] * m.m[2][2] * m.m[3][3] + m.m[0][0] * m.m[1][2] * m.m[2][3] * m.m[3][1] + m.m[0][0] * m.m[1][3] * m.m[2][1] * m.m[3][2]
 		- m.m[0][0] * m.m[1][3] * m.m[2][2] * m.m[3][1] - m.m[0][0] * m.m[1][2] * m.m[2][1] * m.m[3][3] - m.m[0][0] * m.m[1][1] * m.m[2][3] * m.m[3][2]
@@ -115,8 +116,8 @@ Matrix4x4 Matrix::Inverse(const Matrix4x4& m) {
 	return result;
 }
 
-Matrix4x4 Matrix::Transpose(const Matrix4x4& m) {
-	Matrix4x4 result = { 0.0f };
+MathStruct::Matrix4x4 Matrix::Transpose(const MathStruct::Matrix4x4& m) {
+	MathStruct::Matrix4x4 result = { 0.0f };
 
 	result.m[0][0] = m.m[0][0];
 	result.m[0][1] = m.m[1][0];
@@ -141,8 +142,8 @@ Matrix4x4 Matrix::Transpose(const Matrix4x4& m) {
 	return result;
 }
 
-Matrix4x4 Matrix::MakeIdentity4x4() {
-	Matrix4x4 result;
+MathStruct::Matrix4x4 Matrix::MakeIdentity4x4() {
+	MathStruct::Matrix4x4 result;
 
 	ZeroClear4x4(result);
 
@@ -155,8 +156,8 @@ Matrix4x4 Matrix::MakeIdentity4x4() {
 }
 
 
-Matrix4x4 Matrix::MakeTranslateMatrix(const Vector3& translate) {
-	Matrix4x4 result;
+MathStruct::Matrix4x4 Matrix::MakeTranslateMatrix(const MathStruct::Vector3& translate) {
+	MathStruct::Matrix4x4 result;
 
 	ZeroClear4x4(result);
 
@@ -171,8 +172,8 @@ Matrix4x4 Matrix::MakeTranslateMatrix(const Vector3& translate) {
 	return result;
 }
 
-Matrix4x4 Matrix::MakeScaleMatrix(const Vector3& scale) {
-	Matrix4x4 result;
+MathStruct::Matrix4x4 Matrix::MakeScaleMatrix(const MathStruct::Vector3& scale) {
+	MathStruct::Matrix4x4 result;
 
 	ZeroClear4x4(result);
 
@@ -184,8 +185,8 @@ Matrix4x4 Matrix::MakeScaleMatrix(const Vector3& scale) {
 	return result;
 }
 
-Vector3 Matrix::Transform(const Vector3& vector, const Matrix4x4& matrix) {
-	Vector3 result;
+MathStruct::Vector3 Matrix::Transform(const MathStruct::Vector3& vector, const MathStruct::Matrix4x4& matrix) {
+	MathStruct::Vector3 result;
 	result.x = vector.x * matrix.m[0][0] + vector.y * matrix.m[1][0] + vector.z * matrix.m[2][0] + 1.0f * matrix.m[3][0];
 	result.y = vector.x * matrix.m[0][1] + vector.y * matrix.m[1][1] + vector.z * matrix.m[2][1] + 1.0f * matrix.m[3][1];
 	result.z = vector.x * matrix.m[0][2] + vector.y * matrix.m[1][2] + vector.z * matrix.m[2][2] + 1.0f * matrix.m[3][2];
@@ -200,8 +201,8 @@ Vector3 Matrix::Transform(const Vector3& vector, const Matrix4x4& matrix) {
 	return result;
 }
 
-Matrix4x4 Matrix::MakeRotateXMatrix(float radian) {
-	Matrix4x4 result;
+MathStruct::Matrix4x4 Matrix::MakeRotateXMatrix(float radian) {
+	MathStruct::Matrix4x4 result;
 
 	ZeroClear4x4(result);
 
@@ -215,8 +216,8 @@ Matrix4x4 Matrix::MakeRotateXMatrix(float radian) {
 	return result;
 }
 
-Matrix4x4 Matrix::MakeRotateYMatrix(float radian) {
-	Matrix4x4 result;
+MathStruct::Matrix4x4 Matrix::MakeRotateYMatrix(float radian) {
+	MathStruct::Matrix4x4 result;
 
 	ZeroClear4x4(result);
 
@@ -230,8 +231,8 @@ Matrix4x4 Matrix::MakeRotateYMatrix(float radian) {
 	return result;
 }
 
-Matrix4x4 Matrix::MakeRotateZMatrix(float radian) {
-	Matrix4x4 result;
+MathStruct::Matrix4x4 Matrix::MakeRotateZMatrix(float radian) {
+	MathStruct::Matrix4x4 result;
 
 	ZeroClear4x4(result);
 
@@ -245,24 +246,24 @@ Matrix4x4 Matrix::MakeRotateZMatrix(float radian) {
 	return result;
 }
 
-Matrix4x4 Matrix::MakeRotateXYZMatrix(Vector3 radian) {
-	Matrix4x4 result;
+MathStruct::Matrix4x4 Matrix::MakeRotateXYZMatrix(MathStruct::Vector3 radian) {
+	MathStruct::Matrix4x4 result;
 
 	result = Multiply(MakeRotateXMatrix(radian.x), Multiply(MakeRotateYMatrix(radian.y), MakeRotateZMatrix(radian.z)));
 
 	return result;
 }
 
-Matrix4x4 Matrix::MakeAffineMatrix(const Vector3& scale, const Vector3& rotate, const Vector3& translate) {
-	Matrix4x4 result;
+MathStruct::Matrix4x4 Matrix::MakeAffineMatrix(const MathStruct::Vector3& scale, const MathStruct::Vector3& rotate, const MathStruct::Vector3& translate) {
+	MathStruct::Matrix4x4 result;
 
 	result = Multiply(MakeScaleMatrix(scale), Multiply(MakeRotateXYZMatrix(rotate), MakeTranslateMatrix(translate)));
 
 	return result;
 }
 
-Matrix4x4 Matrix::MakePerspectiveFovMatrix(float fovY, float aspectRatio, float nearClip, float farClip) {
-	Matrix4x4 result;
+MathStruct::Matrix4x4 Matrix::MakePerspectiveFovMatrix(float fovY, float aspectRatio, float nearClip, float farClip) {
+	MathStruct::Matrix4x4 result;
 
 	ZeroClear4x4(result);
 
@@ -275,8 +276,8 @@ Matrix4x4 Matrix::MakePerspectiveFovMatrix(float fovY, float aspectRatio, float 
 	return result;
 }
 
-Matrix4x4 Matrix::MakeOrthographicMatrix(float left, float top, float right, float bottom, float nearClip, float farClip) {
-	Matrix4x4 result;
+MathStruct::Matrix4x4 Matrix::MakeOrthographicMatrix(float left, float top, float right, float bottom, float nearClip, float farClip) {
+	MathStruct::Matrix4x4 result;
 
 	ZeroClear4x4(result);
 
@@ -291,8 +292,8 @@ Matrix4x4 Matrix::MakeOrthographicMatrix(float left, float top, float right, flo
 	return result;
 }
 
-Matrix4x4 Matrix::MakeViewportMatrix(float left, float top, float width, float height, float minDepth, float maxDepth) {
-	Matrix4x4 result;
+MathStruct::Matrix4x4 Matrix::MakeViewportMatrix(float left, float top, float width, float height, float minDepth, float maxDepth) {
+	MathStruct::Matrix4x4 result;
 
 	ZeroClear4x4(result);
 
@@ -307,7 +308,7 @@ Matrix4x4 Matrix::MakeViewportMatrix(float left, float top, float width, float h
 	return result;
 }
 
-Matrix4x4 Matrix::ZeroClear4x4(Matrix4x4& matrix) {
+MathStruct::Matrix4x4 Matrix::ZeroClear4x4(MathStruct::Matrix4x4& matrix) {
 
 	for (int i = 0;i < 4;i++) {
 		for (int j = 0;j < 4;j++) {

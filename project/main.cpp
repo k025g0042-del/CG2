@@ -57,33 +57,29 @@ extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg
 using namespace StringUtility;
 using namespace Logger;
 
-struct Transform {
-	Vector3 scale;
-	Vector3 rotate;
-	Vector3 translate;
-};
+
 
 struct VertexData {
-	Vector4 position;
-	Vector2 texcoord;
-	Vector3 normal;
+	MathStruct::Vector4 position;
+	MathStruct::Vector2 texcoord;
+	MathStruct::Vector3 normal;
 };
 
 struct Material {
-	Vector4 color;
+	MathStruct::Vector4 color;
 	int32_t enableLighting;
 	float padding[3];
-	Matrix4x4 uvTransform;
+	MathStruct::Matrix4x4 uvTransform;
 };
 
 struct TransformationMatrix {
-	Matrix4x4 WVP;
-	Matrix4x4 World;
+	MathStruct::Matrix4x4 WVP;
+	MathStruct::Matrix4x4 World;
 };
 
 struct DirectionalLight {
-	Vector4 color; //ライトの色
-	Vector3 direction; //ライトの向き
+	MathStruct::Vector4 color; //ライトの色
+	MathStruct::Vector3 direction; //ライトの向き
 	float intensity; //輝度
 };
 
@@ -264,13 +260,13 @@ ModelData LoadObjFile(const std::string& directryPath, const std::string& filena
 	ModelData modelData;
 
 	//位置
-	std::vector<Vector4>positions;
+	std::vector<MathStruct::Vector4>positions;
 
 	//法線
-	std::vector<Vector3>normals;
+	std::vector<MathStruct::Vector3>normals;
 
 	//テクスチャ座標
-	std::vector<Vector2>texcoords;
+	std::vector<MathStruct::Vector2>texcoords;
 
 	//ファイルから読んだ1行を格納する物
 	std::string line;
@@ -291,18 +287,18 @@ ModelData LoadObjFile(const std::string& directryPath, const std::string& filena
 
 		//identifierに応じた処理を行う
 		if (identifier == "v") {
-			Vector4 position;
+			MathStruct::Vector4 position;
 			s >> position.x >> position.y >> position.z;
 			position.x *= -1.0f;
 			position.w = 1.0f;
 			positions.push_back(position);
 		} else if (identifier == "vt") {
-			Vector2 texccord;
+			MathStruct::Vector2 texccord;
 			s >> texccord.x >> texccord.y;
 			texccord.y = 1.0f - texccord.y;
 			texcoords.push_back(texccord);
 		} else if (identifier == "vn") {
-			Vector3 normal;
+			MathStruct::Vector3 normal;
 			s >> normal.x >> normal.y >> normal.z;
 			normal.x *= -1.0f;
 			normals.push_back(normal);
@@ -325,9 +321,9 @@ ModelData LoadObjFile(const std::string& directryPath, const std::string& filena
 				}
 
 				//要素へのIndexから、実際の要素の値を取得して、頂点を構築する
-				Vector4 position = positions[elementIndices[0] - 1];
-				Vector2 texcoord = texcoords[elementIndices[1] - 1];
-				Vector3 normal = normals[elementIndices[2] - 1];
+				MathStruct::Vector4 position = positions[elementIndices[0] - 1];
+				MathStruct::Vector2 texcoord = texcoords[elementIndices[1] - 1];
+				MathStruct::Vector3 normal = normals[elementIndices[2] - 1];
 				/*VertexData vertex = { position,texcoord,normal };
 				modelData.vertices.push_back(vertex);*/
 
@@ -1045,7 +1041,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	materialResource->Map(0, nullptr, reinterpret_cast<void**>(&materialData));
 
 	//色を書き込む
-	*materialData = { Vector4(1.0f, 1.0f, 1.0f, 1.0f),true };
+	*materialData = { MathStruct::Vector4(1.0f, 1.0f, 1.0f, 1.0f),true };
 	materialData->uvTransform = Matrix::MakeIdentity4x4();
 
 	//WVP用のリソースを作る。Matrix4x4 1つ分のサイズを用意する
@@ -1094,7 +1090,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	materialResourceSprite->Map(0, nullptr, reinterpret_cast<void**>(&materialDataSprite));
 
 	//色を書き込む
-	*materialDataSprite = { Vector4(1.0f, 1.0f, 1.0f, 1.0f),false };
+	*materialDataSprite = { MathStruct::Vector4(1.0f, 1.0f, 1.0f, 1.0f),false };
 	materialDataSprite->uvTransform = Matrix::MakeIdentity4x4();
 
 	//Sprite用のTransformationMatrix用のリソースを作る。Matrix4x4 1つ分のサイズを用意する
@@ -1132,20 +1128,20 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	hr = xAudio2->CreateMasteringVoice(&masterVoice);
 
 	//Transform変数を作る
-	Transform transform = { { 1.0f,1.0f,1.0f },{ 0.0f,0.0f,0.0f },{ 0.0f,0.0f,0.0f } };
-	Transform transformSprite = { { 1.0f,1.0f,1.0f },{ 0.0f,0.0f,0.0f },{ 0.0f,0.0f,0.0f } };
+	MathStruct::Transform transform = { { 1.0f,1.0f,1.0f },{ 0.0f,0.0f,0.0f },{ 0.0f,0.0f,0.0f } };
+	MathStruct::Transform transformSprite = { { 1.0f,1.0f,1.0f },{ 0.0f,0.0f,0.0f },{ 0.0f,0.0f,0.0f } };
 
 	DirectionalLight directionalLight = { { 1.0f,1.0f,1.0f,1.0f },{ 0.0f,-1.0f,0.0f },1.0f };
 
 	//UVTransform用
-	Transform uvTransformSprite = {
+	MathStruct::Transform uvTransformSprite = {
 		{ 1.0f,1.0f,1.0f },
 		{ 0.0f,0.0f,0.0f },
 		{ 0.0f,0.0f,0.0f },
 	};
 
 	//Instancing用のTransform
-	Transform transforms[kNumInstance];
+	MathStruct::Transform transforms[kNumInstance];
 	for (uint32_t index = 0;index < kNumInstance;++index) {
 		transforms[index].scale = { 1.0f,1.0f,1.0f };
 		transforms[index].rotate = { 0.0f,std::numbers::pi_v<float>,0.0f };
@@ -1153,7 +1149,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	}
 
 	//カメラを作る
-	Transform cameraTransform = { { 1.0f,1.0f,1.0f },{ 0.0f,0.0f,0.0f },{ 0.0f,0.0f,-10.0f } };
+	MathStruct::Transform cameraTransform = { { 1.0f,1.0f,1.0f },{ 0.0f,0.0f,0.0f },{ 0.0f,0.0f,-10.0f } };
 
 	DebugCamera debugCamera;
 	debugCamera.Initialize();
@@ -1292,43 +1288,43 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				useDebugCamera = true;
 			}
 		}
-		Matrix4x4 viewMatrix;
+		MathStruct::Matrix4x4 viewMatrix;
 
 
-		Matrix4x4 worldMatrix = Matrix::MakeAffineMatrix(transform.scale, transform.rotate, transform.translate);
-		Matrix4x4 cameraMatrix = Matrix::MakeAffineMatrix(cameraTransform.scale, cameraTransform.rotate, cameraTransform.translate);
+		MathStruct::Matrix4x4 worldMatrix = Matrix::MakeAffineMatrix(transform.scale, transform.rotate, transform.translate);
+		MathStruct::Matrix4x4 cameraMatrix = Matrix::MakeAffineMatrix(cameraTransform.scale, cameraTransform.rotate, cameraTransform.translate);
 		if (useDebugCamera) {
 			debugCamera.Update(*input);
 			viewMatrix = debugCamera.GetViewMatrix();
 		} else {
 			viewMatrix = Matrix::Inverse(cameraMatrix);
 		}
-		Matrix4x4 projectionMatrix = Matrix::MakePerspectiveFovMatrix(0.45f, float(WinAPI::kClientWidth) / float(WinAPI::kClientHeight), 0.1f, 100.0f);
-		Matrix4x4 worldViewProjectionMatrix = Matrix::Multiply(worldMatrix, Matrix::Multiply(viewMatrix, projectionMatrix));
-		Matrix4x4 viewProjectionMatrix = Matrix::Multiply(viewMatrix, projectionMatrix);
+		MathStruct::Matrix4x4 projectionMatrix = Matrix::MakePerspectiveFovMatrix(0.45f, float(WinAPI::kClientWidth) / float(WinAPI::kClientHeight), 0.1f, 100.0f);
+		MathStruct::Matrix4x4 worldViewProjectionMatrix = Matrix::Multiply(worldMatrix, Matrix::Multiply(viewMatrix, projectionMatrix));
+		MathStruct::Matrix4x4 viewProjectionMatrix = Matrix::Multiply(viewMatrix, projectionMatrix);
 
 		wvpData->WVP = worldViewProjectionMatrix;
 		wvpData->World = worldMatrix;
 		*directionalLightData = directionalLight;
 
 		//Sprute用のWorldViewProjectionMatrixを作る
-		Matrix4x4 worldMatrixSprite = Matrix::MakeAffineMatrix(transformSprite.scale, transformSprite.rotate, transformSprite.translate);
-		Matrix4x4 viewMatrixSprite = Matrix::MakeIdentity4x4();
-		Matrix4x4 projectionMatrixSprite = Matrix::MakeOrthographicMatrix(0.0f, 0.0f, float(WinAPI::kClientWidth), float(WinAPI::kClientHeight), 0.0f, 100.0f);
-		Matrix4x4 worldViewProjectionMatrixSprite = Matrix::Multiply(worldMatrixSprite, Matrix::Multiply(viewMatrixSprite, projectionMatrixSprite));
+		MathStruct::Matrix4x4 worldMatrixSprite = Matrix::MakeAffineMatrix(transformSprite.scale, transformSprite.rotate, transformSprite.translate);
+		MathStruct::Matrix4x4 viewMatrixSprite = Matrix::MakeIdentity4x4();
+		MathStruct::Matrix4x4 projectionMatrixSprite = Matrix::MakeOrthographicMatrix(0.0f, 0.0f, float(WinAPI::kClientWidth), float(WinAPI::kClientHeight), 0.0f, 100.0f);
+		MathStruct::Matrix4x4 worldViewProjectionMatrixSprite = Matrix::Multiply(worldMatrixSprite, Matrix::Multiply(viewMatrixSprite, projectionMatrixSprite));
 		transformationMatrixDataSprite->WVP = worldViewProjectionMatrixSprite;
 		transformationMatrixDataSprite->World = worldMatrixSprite;
 
 		//UVTransform用の行列作成
-		Matrix4x4 uvTransformMatrix = Matrix::MakeScaleMatrix(uvTransformSprite.scale);
+		MathStruct::Matrix4x4 uvTransformMatrix = Matrix::MakeScaleMatrix(uvTransformSprite.scale);
 		uvTransformMatrix = Matrix::Multiply(uvTransformMatrix, Matrix::MakeRotateZMatrix(uvTransformSprite.rotate.z));
 		uvTransformMatrix = Matrix::Multiply(uvTransformMatrix, Matrix::MakeTranslateMatrix(uvTransformSprite.translate));
 		materialDataSprite->uvTransform = uvTransformMatrix;
 
 		//Instancing用の行列作成
 		for (uint32_t index = 0;index < kNumInstance;++index) {
-			Matrix4x4 worldinstanceMatrix = Matrix::MakeAffineMatrix(transforms[index].scale, transforms[index].rotate, transforms[index].translate);
-			Matrix4x4 worldViewProjectioninstanceMatrix = Matrix::Multiply(worldinstanceMatrix, viewProjectionMatrix);
+			MathStruct::Matrix4x4 worldinstanceMatrix = Matrix::MakeAffineMatrix(transforms[index].scale, transforms[index].rotate, transforms[index].translate);
+			MathStruct::Matrix4x4 worldViewProjectioninstanceMatrix = Matrix::Multiply(worldinstanceMatrix, viewProjectionMatrix);
 			instancingData[index].WVP = worldViewProjectioninstanceMatrix;
 			instancingData[index].World = worldinstanceMatrix;
 		}
@@ -1340,47 +1336,48 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 #endif // USE_IMGUI
 
 		directXBasics->PreDraw();
-		//
-		////RootSignatureを設定。PSOに設定しているけど別途設定が必要
-		//directXBasics->GetCommandList()->SetGraphicsRootSignature(rootSignature.Get());
+		/*
+		//RootSignatureを設定。PSOに設定しているけど別途設定が必要
+		directXBasics->GetCommandList()->SetGraphicsRootSignature(rootSignature.Get());
 
-		////PSOを設定
-		//directXBasics->GetCommandList()->SetPipelineState(graphicsPipelineState.Get());
+		//PSOを設定
+		directXBasics->GetCommandList()->SetPipelineState(graphicsPipelineState.Get());
 
-		////VBVを設定
-		//directXBasics->GetCommandList()->IASetVertexBuffers(0, 1, &vertexBufferView);
+		//VBVを設定
+		directXBasics->GetCommandList()->IASetVertexBuffers(0, 1, &vertexBufferView);
 
-		////形状を設定。PSOに設定している物とはまた別。同じものを設定すると考えておけばいい
-		//directXBasics->GetCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		//形状を設定。PSOに設定している物とはまた別。同じものを設定すると考えておけばいい
+		directXBasics->GetCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-		////マテリアルCBufferの場所を設定
-		//directXBasics->GetCommandList()->SetGraphicsRootConstantBufferView(0, materialResource->GetGPUVirtualAddress());
+		//マテリアルCBufferの場所を設定
+		directXBasics->GetCommandList()->SetGraphicsRootConstantBufferView(0, materialResource->GetGPUVirtualAddress());
 
-		////wvp用のCBufferの場所を設定
-		//directXBasics->GetCommandList()->SetGraphicsRootConstantBufferView(1, wvpResource->GetGPUVirtualAddress());
+		//wvp用のCBufferの場所を設定
+		directXBasics->GetCommandList()->SetGraphicsRootConstantBufferView(1, wvpResource->GetGPUVirtualAddress());
 
-		////SRVのDescriptorTableの先頭を設定。2はrootParameter[2]である。
-		//if (useMonsterBall) {
-		//	directXBasics->GetCommandList()->SetGraphicsRootDescriptorTable(2, textureSrvHandleGPU[1]);
-		//} else {
-		//	directXBasics->GetCommandList()->SetGraphicsRootDescriptorTable(2, textureSrvHandleGPU[0]);
-		//}
+		//SRVのDescriptorTableの先頭を設定。2はrootParameter[2]である。
+		if (useMonsterBall) {
+			directXBasics->GetCommandList()->SetGraphicsRootDescriptorTable(2, textureSrvHandleGPU[1]);
+		} else {
+			directXBasics->GetCommandList()->SetGraphicsRootDescriptorTable(2, textureSrvHandleGPU[0]);
+		}
 
-		////平行光源用
-		//directXBasics->GetCommandList()->SetGraphicsRootConstantBufferView(3, directionalLightResouce->GetGPUVirtualAddress());
+		//平行光源用
+		directXBasics->GetCommandList()->SetGraphicsRootConstantBufferView(3, directionalLightResouce->GetGPUVirtualAddress());
 
-		////描画！(DrawCall/ドローコール)。３頂点で１つのインスタンス。インスタンスについては今後
-		////directXBasics->GetCommandList()->DrawInstanced(kSubdivision * kSubdivision * 6, 1, 0, 0);
+		//描画！(DrawCall/ドローコール)。３頂点で１つのインスタンス。インスタンスについては今後
+		//directXBasics->GetCommandList()->DrawInstanced(kSubdivision * kSubdivision * 6, 1, 0, 0);
 
-		//directXBasics->GetCommandList()->DrawInstanced(UINT(modelData.vertices.size()), 1, 0, 0);
+		directXBasics->GetCommandList()->DrawInstanced(UINT(modelData.vertices.size()), 1, 0, 0);
 
-		////PSOを設定
-		//directXBasics->GetCommandList()->SetPipelineState(graphicsPipelineParticleState.Get());
+		//PSOを設定
+		directXBasics->GetCommandList()->SetPipelineState(graphicsPipelineParticleState.Get());
 
-		////instancing用のDataを読むためにStructureBufferのSRVを設定する
-		//directXBasics->GetCommandList()->SetGraphicsRootDescriptorTable(4, instancingSrvHandleGPU);
-		////描画！6頂点の板ポリゴンを、kNumInstanceだけInstance描画を行う
-		//directXBasics->GetCommandList()->DrawInstanced(UINT(modelData.vertices.size()), kNumInstance, 0, 0);
+		//instancing用のDataを読むためにStructureBufferのSRVを設定する
+		directXBasics->GetCommandList()->SetGraphicsRootDescriptorTable(4, instancingSrvHandleGPU);
+		//描画！6頂点の板ポリゴンを、kNumInstanceだけInstance描画を行う
+		directXBasics->GetCommandList()->DrawInstanced(UINT(modelData.vertices.size()), kNumInstance, 0, 0);
+		*/
 
 		//Spriteの描画。変更の必要なものだけ変更する
 		spriteShare->ShareDrawSetting();

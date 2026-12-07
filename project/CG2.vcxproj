@@ -232,6 +232,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Engine\Base\GeneralPurpose\StringUtility.h" />
     <ClInclude Include="Engine\Calculation\Vector.h" />
     <ClInclude Include="Engine\Base\WinAPI.h" />
+    <ClInclude Include="Engine\Calculation\MathStruct.h" />
     <ClInclude Include="Sprite.h" />
     <ClInclude Include="SpriteShare.h" />
   </ItemGroup>

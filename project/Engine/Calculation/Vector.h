@@ -1,29 +1,8 @@
 #pragma once
+#include "MathStruct.h"
 
 struct Matrix4x4;
 
-struct Vector4 {
-	float x;
-	float y;
-	float z;
-	float w;
-};
-
-struct Vector3 {
-	float x;
-	float y;
-	float z;
-
-	Vector3& operator*=(float s) { x *= s; y *= s; z *= s; return  *this; }
-	Vector3& operator-=(const Vector3& v) { x -= v.x; y -= v.y; z -= v.z; return *this; }
-	Vector3& operator+=(const Vector3& v) { x += v.x; y += v.y; z += v.z; return *this; }
-	Vector3& operator/=(float s) { x /= s; y /= s; z /= s; return *this; }
-};
-
-struct Vector2 {
-	float x;
-	float y;
-};
 
 class Vector {
 private:
@@ -35,7 +14,7 @@ public:
 	/// <param name="vector1"></param>
 	/// <param name="vector2"></param>
 	/// <returns></returns>
-	static Vector3 Add(const Vector3& vector1, const Vector3& vector2);
+	static MathStruct::Vector3 Add(const MathStruct::Vector3& vector1, const MathStruct::Vector3& vector2);
 	
 	/// <summary>
 	/// 減算
@@ -43,7 +22,7 @@ public:
 	/// <param name="vector1"></param>
 	/// <param name="vector2"></param>
 	/// <returns></returns>
-	static Vector3 Subtract(const Vector3& vector1, const Vector3& vector2);
+	static MathStruct::Vector3 Subtract(const MathStruct::Vector3& vector1, const MathStruct::Vector3& vector2);
 
 	/// <summary>
 	/// スカラー倍
@@ -51,7 +30,7 @@ public:
 	/// <param name="scalar"></param>
 	/// <param name="vector"></param>
 	/// <returns></returns>
-	static Vector3 Multiply(float scalar, const Vector3& vector);
+	static MathStruct::Vector3 Multiply(float scalar, const MathStruct::Vector3& vector);
 
 	/// <summary>
 	/// 内積
@@ -59,21 +38,21 @@ public:
 	/// <param name="vector1"></param>
 	/// <param name="vector2"></param>
 	/// <returns></returns>
-	static float Dot(const Vector3& vector1, const Vector3& vector2);
+	static float Dot(const MathStruct::Vector3& vector1, const MathStruct::Vector3& vector2);
 
 	/// <summary>
 	/// 長さ(ノルム)
 	/// </summary>
 	/// <param name="vector"></param>
 	/// <returns></returns>
-	static float Length(const Vector3& vector);
+	static float Length(const MathStruct::Vector3& vector);
 
 	/// <summary>
 	/// 正規化
 	/// </summary>
 	/// <param name="vector"></param>
 	/// <returns></returns>
-	static Vector3 Normalize(const Vector3& vector);
+	static MathStruct::Vector3 Normalize(const MathStruct::Vector3& vector);
 
 	/// <summary>
 	/// クロス積
@@ -81,7 +60,7 @@ public:
 	/// <param name="v1"></param>
 	/// <param name="v2"></param>
 	/// <returns></returns>
-	static Vector3 Cross(const Vector3& v1, const Vector3& v2);
+	static MathStruct::Vector3 Cross(const MathStruct::Vector3& v1, const MathStruct::Vector3& v2);
 
 	/// <summary>
 	/// ベクトル変換
@@ -89,6 +68,6 @@ public:
 	/// <param name="v"></param>
 	/// <param name="m"></param>
 	/// <returns></returns>
-	static Vector3 TransformNormal(const Vector3& v, const Matrix4x4& m);
+	static MathStruct::Vector3 TransformNormal(const MathStruct::Vector3& v, const MathStruct::Matrix4x4& m);
 };
 
